@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Patient Registration — MediBook Hospital{% endblock %}
+
+{% block content %}
+<div class="auth-wrap" style="max-width:580px;">
+  <div class="card">
+    <h1 class="page-title" style="font-size:1.55rem;">Create patient account</h1>
+    <p class="page-subtitle" style="margin-bottom:20px;">
+      Register once to book doctor appointments and track your visits online.
+    </p>
+
+    {% if form.non_field_errors %}
+      <div class="form-errors">{{ form.non_field_errors }}</div>
+    {% endif %}
+
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-grid">
+        {% for field in form %}
+          <div class="form-group {% if field.name == 'username' or field.name == 'email' %}full{% endif %}">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% for error in field.errors %}
+              <span class="field-error">{{ error }}</span>
+            {% endfor %}
+          </div>
+        {% endfor %}
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary btn-lg" style="width:100%;">Register &amp; Continue</button>
+      </div>
+    </form>
+
+    <p style="text-align:center;margin:16px 0 0;font-size:0.88rem;color:#475569;">
+      Already have an account? <a href="{% url 'login' %}"><strong>Sign in</strong></a>
+    </p>
+  </div>
+</div>
+{% endblock %}

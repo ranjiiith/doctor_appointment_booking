@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Patients Directory — MediBook Hospital{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Patients Directory</h1>
+    <p class="page-subtitle">Create, update, and manage registered hospital patients.</p>
+  </div>
+  <a href="{% url 'patient_create' %}" class="btn btn-primary">+ Add Patient</a>
+</div>
+
+<form method="get" class="filter-bar">
+  <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Search name, email, phone, blood group..." />
+  <button type="submit" class="btn btn-primary">Search</button>
+  {% if q %}
+    <a href="{% url 'patient_list' %}" class="btn btn-secondary">Reset</a>
+  {% endif %}
+</form>
+
+<div class="card card-compact">
+  {% if patients %}
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Patient</th>
+            <th>Contact</th>
+            <th>Gender / Blood</th>
+            <th>Appointments</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for patient in patients %}
+            <tr>
+              <td>
+                <div style="display:flex;align-items:center;gap:10px;">
+                  <div class="avatar" style="width:38px;height:38px;border-radius:10px;background:#0369a1;font-size:0.84rem;">{{ patient.initials }}</div>
+                  <div>
+                    <div style="font-weight:700;">{{ patient.full_name }}</div>
+                    <div style="font-size:0.78rem;color:#64748b;">
+                      {% if patient.age %}{{ patient.age }} yrs{% else %}Age N/A{% endif %}
+                    </div>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <div>{{ patient.phone }}</div>
+                <div style="font-size:0.78rem;color:#64748b;">{{ patient.email }}</div>
+              </td>
+              <td>
+                <span class="badge badge-neutral">{{ patient.gender }}</span>
+                {% if patient.blood_group %}
+                  <span class="badge badge-cancelled" style="margin-left:4px;">{{ patient.blood_group }}</span>
+                {% endif %}
+              </td>
+              <td><strong>{{ patient.appt_count }}</strong> visit{{ patient.appt_count|pluralize }}</td>
+              <td>
+                <div class="row-actions">
+                  <a href="{% url 'patient_update' patient.pk %}" class="btn btn-secondary btn-sm">Edit</a>
+                  <a href="{% url 'patient_delete' patient.pk %}" class="btn btn-ghost-danger btn-sm">Delete</a>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <h3>No patients found</h3>
+      <p>Add a new patient record or clear your search query.</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

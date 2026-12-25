@@ -1,0 +1,94 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}MediBook — Hospital Appointment Booking System{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{% static 'css/styles.css' %}" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="{% url 'home' %}" class="brand">
+        <span class="brand-mark">+</span>
+        <span>
+          MediBook
+          <span class="brand-sub">Hospital Care</span>
+        </span>
+      </a>
+
+      <button class="nav-toggle" id="nav-toggle" aria-label="Toggle Menu">&#9776;</button>
+
+      <nav class="nav-links" id="nav-links">
+        <a href="{% url 'home' %}" class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}">Home</a>
+        <a href="{% url 'doctor_list' %}" class="nav-link {% if 'doctor' in request.resolver_match.url_name %}active{% endif %}">Doctors</a>
+        {% if user.is_authenticated %}
+          <a href="{% url 'dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">Dashboard</a>
+          <a href="{% url 'appointment_list' %}" class="nav-link {% if 'appointment' in request.resolver_match.url_name %}active{% endif %}">Appointments</a>
+          {% if user.is_staff %}
+            <a href="{% url 'patient_list' %}" class="nav-link {% if 'patient' in request.resolver_match.url_name %}active{% endif %}">Patients</a>
+          {% else %}
+            <a href="{% url 'patient_profile' %}" class="nav-link {% if request.resolver_match.url_name == 'patient_profile' %}active{% endif %}">My Profile</a>
+          {% endif %}
+        {% endif %}
+      </nav>
+
+      <div class="nav-actions" id="nav-actions">
+        {% if user.is_authenticated %}
+          <span class="user-chip">
+            <span class="user-dot">{{ user.username|slice:":1"|upper }}</span>
+            <span>{{ user.first_name|default:user.username }}</span>
+            {% if user.is_staff %}
+              <span class="role-pill">Staff</span>
+            {% endif %}
+          </span>
+          <a href="{% url 'appointment_create' %}" class="btn btn-primary btn-sm">+ Book</a>
+          <form method="post" action="{% url 'logout' %}" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-secondary btn-sm">Log out</button>
+          </form>
+        {% else %}
+          <a href="{% url 'login' %}" class="btn btn-secondary btn-sm">Sign In</a>
+          <a href="{% url 'register' %}" class="btn btn-primary btn-sm">Register</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <div class="container">
+      {% if messages %}
+        <div class="alert-stack">
+          {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'info' }}">
+              <span>{{ message }}</span>
+              <button type="button" class="alert-close" aria-label="Close">&times;</button>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>{{ hospital_name }}</strong> — Online Appointment &amp; Clinic Management System
+      </div>
+      <div>
+        24/7 Reception Desk: <strong>{{ hospital_phone }}</strong> &middot; Built with Python, Django, HTML, CSS &amp; JavaScript
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast-container" class="toast-container"></div>
+  <script src="{% static 'js/app.js' %}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

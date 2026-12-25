@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}{{ doctor.full_name }} — MediBook Hospital{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <a href="{% url 'doctor_list' %}" class="btn btn-secondary btn-sm">&larr; Back to Doctors</a>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    {% if user.is_staff %}
+      <a href="{% url 'doctor_update' doctor.pk %}" class="btn btn-secondary btn-sm">Edit Doctor</a>
+      <a href="{% url 'doctor_delete' doctor.pk %}" class="btn btn-ghost-danger btn-sm">Delete Doctor</a>
+    {% endif %}
+    {% if doctor.is_available %}
+      <a href="{% url 'appointment_create' %}?doctor={{ doctor.pk }}" class="btn btn-primary btn-sm">Book Appointment</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card">
+  <div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-bottom:20px;">
+    <div class="avatar avatar-lg" style="background:{{ doctor.avatar_color }};">{{ doctor.initials }}</div>
+    <div style="flex:1;min-width:220px;">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <h1 class="page-title" style="font-size:1.7rem;">{{ doctor.full_name }}</h1>
+        {% if doctor.is_available %}
+          <span class="badge badge-available">Accepting Appointments</span>
+        {% else %}
+          <span class="badge badge-unavailable">Currently Unavailable</span>
+        {% endif %}
+      </div>
+      <p class="page-subtitle">{{ doctor.specialization }} &middot; {{ doctor.department.name }}</p>
+      <p style="margin:6px 0 0;font-size:0.86rem;color:#64748b;">{{ doctor.qualification }}</p>
+    </div>
+  </div>
+
+  {% if doctor.bio %}
+    <p style="color:#334155;line-height:1.65;margin:0 0 20px;">{{ doctor.bio }}</p>
+  {% endif %}
+
+  <div class="detail-grid">
+    <div class="detail-item"><label>Department</label><strong>{{ doctor.department.name }} ({{ doctor.department.floor }})</strong></div>
+    <div class="detail-item"><label>Consultation Room</label><strong>{{ doctor.room_number }}</strong></div>
+    <div class="detail-item"><label>Consultation Fee</label><strong>₹{{ doctor.consultation_fee }}</strong></div>
+    <div class="detail-item"><label>Experience</label><strong>{{ doctor.experience_years }} years</strong></div>
+    <div class="detail-item"><label>Available Days</label><strong>{{ doctor.available_days }}</strong></div>
+    <div class="detail-item"><label>Upcoming Active Bookings</label><strong>{{ upcoming_count }}</strong></div>
+    <div class="detail-item"><label>Email</label><strong>{{ doctor.email }}</strong></div>
+    <div class="detail-item"><label>Phone</label><strong>{{ doctor.phone }}</strong></div>
+  </div>
+</div>
+{% endblock %}

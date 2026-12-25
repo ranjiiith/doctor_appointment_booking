@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Appointments — MediBook Hospital{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Appointments</h1>
+    <p class="page-subtitle">Create, search, update status, reschedule, or delete bookings.</p>
+  </div>
+  <a href="{% url 'appointment_create' %}" class="btn btn-primary">+ Book Appointment</a>
+</div>
+
+<form method="get" class="filter-bar">
+  <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Search code, patient, doctor..." />
+  <select name="status" class="form-control">
+    <option value="">All Statuses</option>
+    {% for value, label in status_choices %}
+      <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>
+    {% endfor %}
+  </select>
+  <select name="department" class="form-control">
+    <option value="">All Departments</option>
+    {% for dept in departments %}
+      <option value="{{ dept.id }}" {% if selected_dept == dept.id|stringformat:"s" %}selected{% endif %}>{{ dept.name }}</option>
+    {% endfor %}
+  </select>
+  <input type="date" name="date" value="{{ selected_date }}" class="form-control" />
+  <button type="submit" class="btn btn-primary">Filter</button>
+  {% if q or selected_status or selected_dept or selected_date %}
+    <a href="{% url 'appointment_list' %}" class="btn btn-secondary">Reset</a>
+  {% endif %}
+</form>
+
+<div class="card card-compact">
+  {% if appointments %}
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Code</th>
+            <th>Patient</th>
+            <th>Doctor &amp; Dept</th>
+            <th>Date &amp; Slot</th>
+            <th>Type</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for appt in appointments %}
+            <tr>
+              <td><a href="{% url 'appointment_detail' appt.pk %}" class="mono">{{ appt.appointment_code }}</a></td>
+              <td>
+                <div style="font-weight:700;">{{ appt.patient.full_name }}</div>
+                <div style="font-size:0.78rem;color:#64748b;">{{ appt.patient.phone }}</div>
+              </td>
+              <td>
+                <div style="font-weight:700;">{{ appt.doctor.full_name }}</div>
+                <div style="font-size:0.78rem;color:#64748b;">{{ appt.doctor.department.name }} &middot; ₹{{ appt.doctor.consultation_fee }}</div>
+              </td>
+              <td>
+                <div style="font-weight:600;">{{ appt.appointment_date|date:"M d, Y" }}</div>
+                <div style="font-size:0.78rem;color:#64748b;">{{ appt.get_time_slot_display }}</div>
+              </td>
+              <td><span class="badge badge-neutral">{{ appt.visit_type }}</span></td>
+              <td>
+                <span id="status-badge-{{ appt.pk }}" class="badge badge-{{ appt.status_css }}">{{ appt.status }}</span>
+                {% if user.is_staff %}
+                  <div style="margin-top:5px;">
+                    <select class="status-select" data-status-select data-appt-id="{{ appt.pk }}" data-current-status="{{ appt.status }}">
+                      {% for value, label in status_choices %}
+                        <option value="{{ value }}" {% if value == appt.status %}selected{% endif %}>{{ label }}</option>
+                      {% endfor %}
+                    </select>
+                  </div>
+                {% endif %}
+              </td>
+              <td>
+                <div class="row-actions">
+                  <a href="{% url 'appointment_detail' appt.pk %}" class="btn btn-secondary btn-sm">View</a>
+                  <a href="{% url 'appointment_update' appt.pk %}" class="btn btn-secondary btn-sm">Edit</a>
+                  <a href="{% url 'appointment_delete' appt.pk %}" class="btn btn-ghost-danger btn-sm">Delete</a>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <h3>No appointments found</h3>
+      <p>Book your first appointment or adjust the search filters.</p>
+      <a href="{% url 'appointment_create' %}" class="btn btn-primary btn-sm">+ Book Appointment</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Doctors Directory — MediBook Hospital{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Doctors Directory</h1>
+    <p class="page-subtitle">Browse specialists, check fees &amp; rooms, and book directly.</p>
+  </div>
+  {% if user.is_staff %}
+    <a href="{% url 'doctor_create' %}" class="btn btn-primary">+ Add Doctor</a>
+  {% endif %}
+</div>
+
+<form method="get" class="filter-bar">
+  <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Search by name, specialty, department..." />
+  <select name="department" class="form-control">
+    <option value="">All Departments</option>
+    {% for dept in departments %}
+      <option value="{{ dept.id }}" {% if selected_dept == dept.id|stringformat:"s" %}selected{% endif %}>{{ dept.name }}</option>
+    {% endfor %}
+  </select>
+  <select name="availability" class="form-control">
+    <option value="">All Status</option>
+    <option value="available" {% if selected_avail == 'available' %}selected{% endif %}>Available</option>
+    <option value="unavailable" {% if selected_avail == 'unavailable' %}selected{% endif %}>Unavailable</option>
+  </select>
+  <button type="submit" class="btn btn-primary">Filter</button>
+  {% if q or selected_dept or selected_avail %}
+    <a href="{% url 'doctor_list' %}" class="btn btn-secondary">Reset</a>
+  {% endif %}
+</form>
+
+{% if doctors %}
+  <div class="grid grid-3">
+    {% for doctor in doctors %}
+      <div class="doctor-card">
+        <div class="doctor-head">
+          <div class="avatar" style="background:{{ doctor.avatar_color }};">{{ doctor.initials }}</div>
+          <div style="min-width:0;flex:1;">
+            <h3>{{ doctor.full_name }}</h3>
+            <p>{{ doctor.department.name }} &middot; {{ doctor.room_number }}</p>
+          </div>
+          {% if doctor.is_available %}
+            <span class="badge badge-available">Open</span>
+          {% else %}
+            <span class="badge badge-unavailable">Away</span>
+          {% endif %}
+        </div>
+
+        <div style="font-size:0.88rem;color:#475569;">
+          <strong>{{ doctor.specialization }}</strong><br />
+          <span style="color:#64748b;font-size:0.82rem;">{{ doctor.qualification }}</span>
+        </div>
+
+        <div class="doctor-meta-list">
+          <div><span>Experience</span><strong>{{ doctor.experience_years }} yrs</strong></div>
+          <div><span>Fee</span><strong>₹{{ doctor.consultation_fee }}</strong></div>
+          <div><span>Schedule</span><strong>{{ doctor.available_days }}</strong></div>
+          <div><span>Phone</span><strong>{{ doctor.phone }}</strong></div>
+        </div>
+
+        <div class="doctor-actions">
+          <a href="{% url 'doctor_detail' doctor.pk %}" class="btn btn-secondary btn-sm">Details</a>
+          {% if doctor.is_available %}
+            <a href="{% url 'appointment_create' %}?doctor={{ doctor.pk }}" class="btn btn-primary btn-sm" style="flex:1;">Book Slot</a>
+          {% endif %}
+          {% if user.is_staff %}
+            <a href="{% url 'doctor_update' doctor.pk %}" class="btn btn-secondary btn-sm">Edit</a>
+            <a href="{% url 'doctor_delete' doctor.pk %}" class="btn btn-ghost-danger btn-sm">Delete</a>
+          {% endif %}
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card empty-state">
+    <h3>No doctors match your search</h3>
+    <p>Try clearing filters or adding a new doctor record.</p>
+    <a href="{% url 'doctor_list' %}" class="btn btn-secondary btn-sm">Clear Filters</a>
+  </div>
+{% endif %}
+{% endblock %}

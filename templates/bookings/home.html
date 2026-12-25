@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}MediBook — Hospital Appointment Booking System{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div>
+    <span class="hero-eyebrow">&#10010; 24/7 Digital Appointment Desk</span>
+    <h1>Book specialist care in seconds, without the wait.</h1>
+    <p>
+      Browse trusted hospital specialists across {{ stats.departments }} departments, check
+      real-time time-slot availability, and manage every appointment effortlessly in one place.
+    </p>
+    <div class="hero-ctas">
+      {% if user.is_authenticated %}
+        <a href="{% url 'appointment_create' %}" class="btn btn-primary btn-lg" style="background:#fff;color:#0f766e;">
+          Book an Appointment &rarr;
+        </a>
+        <a href="{% url 'dashboard' %}" class="btn btn-secondary btn-lg" style="background:rgba(255,255,255,0.12);color:#fff;border-color:rgba(255,255,255,0.35);">
+          Open Dashboard
+        </a>
+      {% else %}
+        <a href="{% url 'register' %}" class="btn btn-primary btn-lg" style="background:#fff;color:#0f766e;">
+          Book an Appointment &rarr;
+        </a>
+        <a href="{% url 'doctor_list' %}" class="btn btn-secondary btn-lg" style="background:rgba(255,255,255,0.12);color:#fff;border-color:rgba(255,255,255,0.35);">
+          Browse Doctors
+        </a>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="hero-panel">
+    <h3>Find a Doctor Right Now</h3>
+    <p class="muted">Filter by specialty or search by doctor name.</p>
+    <form action="{% url 'doctor_list' %}" method="get" class="grid" style="gap:10px;">
+      <input type="text" name="q" class="form-control" placeholder="Search doctor or specialty..." />
+      <select name="department" class="form-control">
+        <option value="">All Departments</option>
+        {% for dept in departments %}
+          <option value="{{ dept.id }}">{{ dept.name }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn-primary">Search Specialists</button>
+    </form>
+
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <strong>{{ stats.doctors }}</strong>
+        <span>Active Doctors</span>
+      </div>
+      <div class="hero-stat">
+        <strong>{{ stats.departments }}</strong>
+        <span>Departments</span>
+      </div>
+      <div class="hero-stat">
+        <strong>{{ stats.appointments }}</strong>
+        <span>Appointments</span>
+      </div>
+      <div class="hero-stat">
+        <strong>{{ stats.patients }}</strong>
+        <span>Patients Served</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="margin-top:44px;">
+  <div class="section-header">
+    <div>
+      <h2 class="section-title">Hospital Departments</h2>
+      <p class="page-subtitle">Explore specialized clinics staffed by board-certified doctors.</p>
+    </div>
+    <a href="{% url 'doctor_list' %}" class="btn btn-secondary btn-sm">View All Doctors</a>
+  </div>
+
+  <div class="grid grid-3">
+    {% for dept in departments %}
+      <a href="{% url 'doctor_list' %}?department={{ dept.id }}" class="dept-card">
+        <span class="dept-badge" style="background:{{ dept.accent_color }};">{{ dept.code }}</span>
+        <h3>{{ dept.name }}</h3>
+        <p>{{ dept.description }}</p>
+        <div class="dept-footer">
+          <span>{{ dept.floor }}</span>
+          <span>{{ dept.doctor_count }} Doctor{{ dept.doctor_count|pluralize }} &rarr;</span>
+        </div>
+      </a>
+    {% endfor %}
+  </div>
+</section>
+
+<section style="margin-top:44px;">
+  <div class="section-header">
+    <div>
+      <h2 class="section-title">Featured Specialists</h2>
+      <p class="page-subtitle">Available for in-person consultations and follow-up visits.</p>
+    </div>
+    <a href="{% url 'doctor_list' %}" class="btn btn-secondary btn-sm">See Full Directory</a>
+  </div>
+
+  <div class="grid grid-4">
+    {% for doctor in featured_doctors %}
+      <div class="doctor-card">
+        <div class="doctor-head">
+          <div class="avatar" style="background:{{ doctor.avatar_color }};">{{ doctor.initials }}</div>
+          <div>
+            <h3>{{ doctor.full_name }}</h3>
+            <p>{{ doctor.department.name }}</p>
+          </div>
+        </div>
+        <div style="font-size:0.86rem;color:#475569;">{{ doctor.specialization }}</div>
+        <div class="doctor-meta-list">
+          <div><span>Experience</span><strong>{{ doctor.experience_years }} yrs</strong></div>
+          <div><span>Fee</span><strong>₹{{ doctor.consultation_fee }}</strong></div>
+        </div>
+        <div class="doctor-actions">
+          <a href="{% url 'doctor_detail' doctor.pk %}" class="btn btn-secondary btn-sm" style="flex:1;">Profile</a>
+          <a href="{% url 'appointment_create' %}?doctor={{ doctor.pk }}" class="btn btn-primary btn-sm" style="flex:1;">Book</a>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

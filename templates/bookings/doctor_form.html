@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}{% if is_edit %}Edit Doctor{% else %}Add Doctor{% endif %} — MediBook Hospital{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">{% if is_edit %}Edit {{ doctor.full_name }}{% else %}Add New Doctor{% endif %}</h1>
+    <p class="page-subtitle">Manage doctor profile, consultation fee, room number, and availability.</p>
+  </div>
+  <a href="{% url 'doctor_list' %}" class="btn btn-secondary btn-sm">&larr; Back to Directory</a>
+</div>
+
+<div class="card" style="max-width:860px;">
+  {% if form.non_field_errors %}
+    <div class="form-errors">{{ form.non_field_errors }}</div>
+  {% endif %}
+
+  <form method="post">
+    {% csrf_token %}
+    <div class="form-grid">
+      {% for field in form %}
+        {% if field.name == 'is_available' %}
+          <div class="form-group">
+            <div class="checkbox-row">
+              {{ field }}
+              <label for="{{ field.id_for_label }}" style="margin:0;">Available for new appointments</label>
+            </div>
+          </div>
+        {% else %}
+          <div class="form-group {% if field.name == 'bio' %}full{% endif %}">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% for error in field.errors %}
+              <span class="field-error">{{ error }}</span>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">{% if is_edit %}Save Changes{% else %}Create Doctor{% endif %}</button>
+      <a href="{% url 'doctor_list' %}" class="btn btn-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}{% if is_self_profile %}My Profile{% elif is_edit %}Edit Patient{% else %}Add Patient{% endif %} — MediBook Hospital{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">
+      {% if is_self_profile %}My Patient Profile{% elif is_edit %}Edit {{ patient.full_name }}{% else %}Register New Patient{% endif %}
+    </h1>
+    <p class="page-subtitle">Keep contact and emergency details accurate for smooth check-ins.</p>
+  </div>
+  {% if is_self_profile %}
+    <a href="{% url 'dashboard' %}" class="btn btn-secondary btn-sm">&larr; Back to Dashboard</a>
+  {% else %}
+    <a href="{% url 'patient_list' %}" class="btn btn-secondary btn-sm">&larr; Back to Patients</a>
+  {% endif %}
+</div>
+
+<div class="card" style="max-width:780px;">
+  {% if form.non_field_errors %}
+    <div class="form-errors">{{ form.non_field_errors }}</div>
+  {% endif %}
+
+  <form method="post">
+    {% csrf_token %}
+    <div class="form-grid">
+      {% for field in form %}
+        <div class="form-group {% if field.name == 'address' %}full{% endif %}">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+        </div>
+      {% endfor %}
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">{% if is_edit %}Save Changes{% else %}Create Patient{% endif %}</button>
+      <a href="{% if is_self_profile %}{% url 'dashboard' %}{% else %}{% url 'patient_list' %}{% endif %}" class="btn btn-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}{% if is_edit %}Edit Appointment{% else %}Book Appointment{% endif %} — MediBook Hospital{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">{% if is_edit %}Edit Appointment {{ appointment.appointment_code }}{% else %}Book a New Appointment{% endif %}</h1>
+    <p class="page-subtitle">Choose a specialist and pick an available time slot in real time.</p>
+  </div>
+  <a href="{% url 'appointment_list' %}" class="btn btn-secondary btn-sm">&larr; Back to Appointments</a>
+</div>
+
+<div class="card" style="max-width:860px;">
+  <div id="doctor-preview" class="doctor-preview-bar" style="display:none;"></div>
+
+  {% if form.non_field_errors %}
+    <div class="form-errors">{{ form.non_field_errors }}</div>
+  {% endif %}
+
+  <form method="post">
+    {% csrf_token %}
+    <div class="form-grid">
+      {% if form.patient %}
+        <div class="form-group">
+          <label for="{{ form.patient.id_for_label }}">Patient</label>
+          {{ form.patient }}
+          {% for error in form.patient.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+        </div>
+      {% elif user_patient %}
+        <div class="form-group">
+          <label>Booking For</label>
+          <input type="text" class="form-control" value="{{ user_patient.full_name }} ({{ user_patient.phone }})" disabled />
+        </div>
+      {% endif %}
+
+      <div class="form-group">
+        <label for="{{ form.doctor.id_for_label }}">Doctor</label>
+        {{ form.doctor }}
+        {% for error in form.doctor.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+      </div>
+
+      <div class="form-group">
+        <label for="{{ form.appointment_date.id_for_label }}">Appointment Date</label>
+        {{ form.appointment_date }}
+        {% for error in form.appointment_date.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+      </div>
+
+      <div class="form-group">
+        <label for="{{ form.visit_type.id_for_label }}">Visit Type</label>
+        {{ form.visit_type }}
+        {% for error in form.visit_type.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+      </div>
+
+      <div class="form-group full">
+        <label for="{{ form.time_slot.id_for_label }}">Live Time Slot Availability</label>
+        <div id="slot-grid" class="slot-grid" {% if appointment %}data-exclude-id="{{ appointment.pk }}"{% endif %}></div>
+        <div style="margin-top:8px;">
+          {{ form.time_slot }}
+        </div>
+        {% for error in form.time_slot.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+      </div>
+
+      {% if form.status %}
+        <div class="form-group">
+          <label for="{{ form.status.id_for_label }}">Status</label>
+          {{ form.status }}
+          {% for error in form.status.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+        </div>
+      {% endif %}
+
+      <div class="form-group full">
+        <label for="{{ form.symptoms.id_for_label }}">Symptoms / Reason for Visit</label>
+        {{ form.symptoms }}
+        {% for error in form.symptoms.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+      </div>
+
+      {% if form.notes %}
+        <div class="form-group full">
+          <label for="{{ form.notes.id_for_label }}">Staff Notes (Internal)</label>
+          {{ form.notes }}
+          {% for error in form.notes.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary btn-lg">
+        {% if is_edit %}Save Changes{% else %}Confirm Appointment{% endif %}
+      </button>
+      <a href="{% url 'appointment_list' %}" class="btn btn-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

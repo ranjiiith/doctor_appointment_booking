@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Delete Patient — MediBook Hospital{% endblock %}
+
+{% block content %}
+<div class="auth-wrap" style="max-width:520px;">
+  <div class="card">
+    <h1 class="page-title" style="font-size:1.45rem;color:var(--danger);">Delete Patient Record?</h1>
+    <p class="page-subtitle" style="margin:12px 0 20px;">
+      Are you sure you want to permanently delete <strong>{{ patient.full_name }}</strong>
+      and all of their associated appointments?
+    </p>
+    <form method="post" style="display:flex;gap:10px;">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-danger">Yes, Delete Patient</button>
+      <a href="{% url 'patient_list' %}" class="btn btn-secondary">Cancel</a>
+    </form>
+  </div>
+</div>
+{% endblock %}
